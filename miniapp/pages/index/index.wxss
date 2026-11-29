@@ -1,0 +1,58 @@
+/* 顾客版首页：店铺介绍、彩色座位统计、影院式点位图 */
+
+.hero-row { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; }
+.hero-main { flex: 1; min-width: 0; }
+.hero-scan {
+  flex: none; width: 160rpx; text-align: center; color: #fff;
+  background: linear-gradient(135deg,#FF6B9D,#FF8E72);
+  border-radius: 16rpx; padding: 14rpx 10rpx;
+  box-shadow: 0 6rpx 16rpx rgba(255,107,157,.24);
+}
+.hero-scan .scan-frame { font-size: 50rpx; line-height: 1.15; }
+.hero-scan .scan-text { font-size: 19rpx; margin-top: 4rpx; line-height: 1.3; }
+
+/* 数量统计：数字与文字都用颜色标注状态 */
+.stat-color .num.green { color: #2E9E6B; }
+.stat-color .num.red { color: #DC4C5A; }
+.stat-color .num.plain { color: #2C3040; }
+.stat-color .label { display: flex; align-items: center; justify-content: center; gap: 6rpx; }
+.stat-color .dot { width: 12rpx; height: 12rpx; border-radius: 50%; display: inline-block; }
+.stat-color .dot.green { background: #2E9E6B; }
+.stat-color .dot.red { background: #DC4C5A; }
+.stat-color .sub { line-height: 1.35; }
+
+/* 影院式座位点位图 */
+.map-card { padding-bottom: 20rpx; }
+.map-version { font-size: 22rpx; color: #8A90A2; margin-bottom: 12rpx; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 22rpx; margin-bottom: 16rpx; }
+.map-legend .lg { display: flex; align-items: center; gap: 8rpx; font-size: 22rpx; color: #666E82; }
+.map-legend .sw {
+  width: 22rpx; height: 22rpx; border-radius: 6rpx; display: inline-block;
+  box-sizing: border-box; padding: 0;
+}
+.map-legend .sw.idle { background: #2E9E6B; }
+.map-legend .sw.used { background: #DC4C5A; }
+.map-legend .sw.decor { background: #C9CED6; }
+/* 空白点位改用 blank：不能叫 empty，会命中全局「暂无数据」的 .empty padding 撑成竖长条 */
+.map-legend .sw.blank { background: #fff; border: 2rpx dashed #D8DCE4; }
+
+/* 座位表区域：与其他内容卡片同宽，带边框，超出部分在框内左右拖动 */
+.map-scroll {
+  width: 100%; box-sizing: border-box; white-space: nowrap;
+  padding: 14rpx 10rpx; background: #F7F8FA;
+  border: 2rpx solid #E3E7F0; border-radius: 14rpx;
+}
+.seatmap { display: inline-block; min-width: 100%; }
+.smap-row { display: flex; align-items: center; gap: 4rpx; margin-bottom: 4rpx; }
+.smap-cell {
+  flex: none; box-sizing: border-box; padding: 0;
+  border-radius: 6rpx; font-size: 17rpx; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; line-height: 1;
+}
+.smap-cell.idle { background: #2E9E6B; }
+.smap-cell.used { background: #DC4C5A; }
+.smap-cell.decor { background: #C9CED6; }
+.smap-cell.blank { background: #fff; border: 2rpx dashed #DDE1E9; }
+.smap-no { flex: none; width: 34rpx; text-align: right; font-size: 18rpx; color: #9BA0B0; }
+.map-foot { font-size: 21rpx; color: #8A90A2; margin-top: 14rpx; line-height: 1.5; }

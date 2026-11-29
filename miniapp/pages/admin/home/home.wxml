@@ -1,0 +1,88 @@
+<view class="page">
+  <view class="admin-bar">
+    <text>管理员版 · {{report ? '数据来自真实开单记录' : '加载中'}}</text>
+    <text bindtap="refresh">刷新 ›</text>
+  </view>
+
+  <block wx:if="{{loading}}">
+    <view class="empty"><text class="emoji">⏳</text>加载中…</view>
+  </block>
+  <block wx:else>
+    <view wx:if="{{!report.hasData}}" class="notice info">当前还没有订单记录。完成第一笔开单后，这里会自动出现统计，不显示演示数据。</view>
+
+    <view class="stats">
+      <view class="stat"><view class="num">{{report.today.orders}}</view><view class="label">今日订单</view></view>
+      <view class="stat"><view class="num plain">{{report.stations.inUse}}/{{report.stations.idle}}</view><view class="label">使用 / 空闲</view></view>
+    </view>
+    <view class="stats">
+      <view class="stat"><view class="num plain">{{report.month.orders}}</view><view class="label">本月订单</view></view>
+      <view class="stat"><view class="num plain">{{report.usage.events}}</view><view class="label">小程序事件</view></view>
+    </view>
+
+    <view class="card">
+      <view class="card-head"><view class="card-title">今日流水 · {{report.today.date}}</view></view>
+      <block wx:if="{{report.today.revenueRecorded > 0}}">
+        <view style="font-size:52rpx;font-weight:700;color:#E75488">{{todayRevenueText}}</view>
+        <view class="hint">已录入 {{report.today.revenueRecorded}} 笔实收金额</view>
+      </block>
+      <block wx:else><view class="hint">暂无实收金额录入；金额在开单时由店员填写，未填写不计入流水。</view></block>
+    </view>
+
+    <view class="card">
+      <view class="card-head"><view class="card-title">今日订单 · 套餐类型</view><view class="hint">全日 / 半日 / 小时</view></view>
+      <block wx:if="{{categoryBars.length === 0}}"><view class="empty" style="padding:24rpx">暂无数据</view></block>
+      <view wx:for="{{categoryBars}}" wx:key="label" class="bar-row">
+        <text class="bar-label">{{item.label}}</text>
+        <view class="bar-track"><view class="bar-fill" style="width:{{item.width}}%"></view></view>
+        <text class="bar-num">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-head"><view class="card-title">今日订单 · 人数</view><view class="hint">单人 / 双人</view></view>
+      <block wx:if="{{peopleBars.length === 0}}"><view class="empty" style="padding:24rpx">暂无数据</view></block>
+      <view wx:for="{{peopleBars}}" wx:key="label" class="bar-row">
+        <text class="bar-label">{{item.label}}</text>
+        <view class="bar-track"><view class="bar-fill" style="width:{{item.width}}%"></view></view>
+        <text class="bar-num">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-head"><view class="card-title">今日订单 · 具体套餐</view></view>
+      <block wx:if="{{packageBars.length === 0}}"><view class="empty" style="padding:24rpx">暂无数据</view></block>
+      <view wx:for="{{packageBars}}" wx:key="label" class="bar-row">
+        <text class="bar-label">{{item.label}}</text>
+        <view class="bar-track"><view class="bar-fill" style="width:{{item.width}}%"></view></view>
+        <text class="bar-num">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-head"><view class="card-title">小程序使用数据</view><view class="hint">累计 {{report.usage.events}} 条</view></view>
+      <block wx:if="{{typeBars.length === 0}}"><view class="empty" style="padding:24rpx">暂无数据</view></block>
+      <view wx:for="{{typeBars}}" wx:key="label" class="bar-row">
+        <text class="bar-label">{{item.label}}</text>
+        <view class="bar-track"><view class="bar-fill" style="width:{{item.width}}%"></view></view>
+        <text class="bar-num">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-head"><view class="card-title">累计与本月</view></view>
+      <view class="row"><view class="row-main"><view class="row-title">累计订单</view></view><view class="row-side">{{report.all.orders}} 笔</view></view>
+      <view class="row"><view class="row-main"><view class="row-title">累计流水</view></view><view class="row-side">{{allRevenueText}}</view></view>
+      <view class="row"><view class="row-main"><view class="row-title">本月流水</view></view><view class="row-side">{{monthRevenueText}}</view></view>
+      <view class="row"><view class="row-main"><view class="row-title">进行中会话</view></view><view class="row-side">{{report.activeSessions}} 个</view></view>
+    </view>
+  </block>
+
+  <view class="tabbar">
+    <view class="item active" data-url="/pages/admin/home/home" bindtap="go"><text class="ico">📊</text>报表</view>
+    <view class="item" data-url="/pages/admin/orders/orders" bindtap="go"><text class="ico">🧾</text>开单</view>
+    <view class="item" data-url="/pages/admin/stations/stations" bindtap="go"><text class="ico">🪑</text>座位</view>
+    <view class="item" data-url="/pages/admin/layout/layout" bindtap="go"><text class="ico">🗺️</text>点位</view>
+    <view class="item" data-url="/pages/admin/patterns/patterns" bindtap="go"><text class="ico">🧩</text>图纸</view>
+    <view class="item" data-url="/pages/admin/manage/manage" bindtap="go"><text class="ico">⚙️</text>管理</view>
+  </view>
+</view>

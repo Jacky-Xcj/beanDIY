@@ -1,0 +1,48 @@
+<view class="page">
+  <block wx:if="{{loading}}">
+    <view class="empty"><text class="emoji">⏳</text>正在读取座位信息…</view>
+  </block>
+
+  <block wx:elif="{{error}}">
+    <view class="empty"><text class="emoji">❌</text>{{error}}</view>
+    <button class="btn ghost block" bindtap="goHome">返回首页</button>
+  </block>
+
+  <block wx:else>
+    <view class="hero">
+      <view class="title">{{station.name}}</view>
+      <view class="sub">座位编码 {{code}}</view>
+    </view>
+
+    <block wx:if="{{!available}}">
+      <view class="card" style="text-align:center">
+        <view class="empty" style="padding:40rpx 0"><text class="emoji">🪑</text>当前座位空闲</view>
+        <view class="hint">请让店员在管理端选定套餐后为您开单，开单后即可在此查看剩余时长</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="timer-card">
+        <view class="label">{{overtime ? '已超时' : '套餐剩余时长'}}</view>
+        <view class="big {{overtime ? 'over' : ''}}">{{remainingText}}</view>
+        <view class="meta">{{packageName}} · 计划 {{plannedMinutes}} 分钟 · {{startTime}} 开始</view>
+        <view class="progress"><view class="fill" style="width:{{progress}}%"></view></view>
+        <view class="meta">已用 {{progress}}%{{overtime ? ' · 请联系店员续时' : ''}}</view>
+      </view>
+
+      <view class="card">
+        <view class="card-head"><view class="card-title">当前套餐信息</view>
+          <view class="hint" bindtap="refresh">刷新 ›</view></view>
+        <view class="row"><view class="row-main"><view class="row-title">套餐</view></view><view class="row-side">{{packageName}}</view></view>
+        <view class="row"><view class="row-main"><view class="row-title">类型</view></view><view class="row-side">{{category || '—'}}</view></view>
+        <view class="row"><view class="row-main"><view class="row-title">人数</view></view><view class="row-side">{{people || '—'}}</view></view>
+        <view class="row"><view class="row-main"><view class="row-title">顾客</view></view><view class="row-side">{{customer}}</view></view>
+        <view class="row"><view class="row-main"><view class="row-title">开始时间</view></view><view class="row-side">{{startTime}}</view></view>
+      </view>
+
+      <view class="notice info">时长由店员开单时按套餐自动生成；如需继续使用，请联系店员办理续时。</view>
+    </block>
+
+    <button class="btn ghost block" bindtap="goHome">返回首页</button>
+  </block>
+</view>

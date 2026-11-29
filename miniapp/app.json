@@ -1,0 +1,25 @@
+{
+  "pages": [
+    "pages/entry/entry",
+    "pages/index/index",
+    "pages/patterns/patterns",
+    "pages/session/session",
+    "pages/mine/mine",
+    "pages/adminLogin/adminLogin",
+    "pages/admin/home/home",
+    "pages/admin/orders/orders",
+    "pages/admin/stations/stations",
+    "pages/admin/layout/layout",
+    "pages/admin/patterns/patterns",
+    "pages/admin/manage/manage"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#FF6B9D",
+    "navigationBarTitleText": "拼豆工坊",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F6F7FB"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

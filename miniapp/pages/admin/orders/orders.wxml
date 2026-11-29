@@ -1,0 +1,79 @@
+<view class="page">
+  <view class="admin-bar"><text>管理员版 · 开单 / 订单</text><text>时长按套餐自动生成</text></view>
+
+  <view class="card">
+    <view class="card-head"><view class="card-title">新开单</view><view class="hint">绑定顾客与座位</view></view>
+
+    <block wx:if="{{loading}}"><view class="empty" style="padding:24rpx">加载中…</view></block>
+    <block wx:else>
+      <view wx:if="{{packages.length === 0 || stations.length === 0}}" class="notice">
+        {{packages.length === 0 ? '没有启用的套餐，请到「管理」添加或启用。' : ''}}
+        {{stations.length === 0 ? ' 当前没有空闲座位。' : ''}}
+      </view>
+
+      <view class="field"><view class="label">套餐</view>
+        <picker range="{{packageNames}}" value="{{packageIdx}}" bindchange="onPackageChange" disabled="{{packages.length === 0}}">
+          <view class="picker">{{packages.length ? packageNames[packageIdx] : '暂无可选套餐'}}</view>
+        </picker>
+      </view>
+      <view class="field"><view class="label">座位（仅空闲）</view>
+        <picker range="{{stationNames}}" value="{{stationIdx}}" bindchange="onStationChange" disabled="{{stations.length === 0}}">
+          <view class="picker">{{stations.length ? stationNames[stationIdx] : '暂无空闲座位'}}</view>
+        </picker>
+      </view>
+      <view class="field"><view class="label">顾客称呼（可空）</view>
+        <input value="{{customer}}" data-key="customer" bindinput="onInput" placeholder="用于绑定顾客" />
+      </view>
+      <view class="field"><view class="label">实收金额（可空）</view>
+        <input value="{{amount}}" data-key="amount" bindinput="onInput" type="digit" placeholder="留空表示未录入，不计入流水" />
+      </view>
+      <view class="field"><view class="label">备注（可空）</view>
+        <input value="{{note}}" data-key="note" bindinput="onInput" placeholder="选填" />
+      </view>
+      <button class="btn primary block" bindtap="submit"
+              disabled="{{submitting || packages.length === 0 || stations.length === 0}}">
+        {{submitting ? '开单中…' : '确认开单'}}
+      </button>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="card-head"><view class="card-title">进行中订单</view><view class="hint">{{active.length}} 笔</view></view>
+    <block wx:if="{{active.length === 0}}"><view class="empty" style="padding:24rpx">暂无进行中的订单</view></block>
+    <view wx:for="{{active}}" wx:key="id" class="station-card busy">
+      <view class="station-head">
+        <view class="station-name">{{item.stationName}}</view>
+        <view class="tag {{item.overtime ? 'over' : 'busy'}}">{{item.overtime ? '已超时' : '使用中'}}</view>
+      </view>
+      <view class="station-line"><text>套餐</text><text class="val">{{item.packageName}}</text></view>
+      <view class="station-line"><text>顾客</text><text class="val">{{item.customerName || '未填写'}}</text></view>
+      <view class="station-line"><text>剩余</text><text class="val">{{item.remainingText}}</text></view>
+      <view class="station-line"><text>实收</text><text class="val">{{item.amountText}}</text></view>
+      <view class="form-actions">
+        <button class="btn ghost small" data-id="{{item.id}}" bindtap="extend">续时</button>
+        <button class="btn danger small" data-id="{{item.id}}" bindtap="checkout">结束</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-head"><view class="card-title">最近订单</view><view class="hint">已完成 · 最近 20 笔</view></view>
+    <block wx:if="{{history.length === 0}}"><view class="empty" style="padding:24rpx">暂无订单记录</view></block>
+    <view wx:for="{{history}}" wx:key="id" class="row">
+      <view class="row-main">
+        <view class="row-title">#{{item.id}} · {{item.stationName}}</view>
+        <view class="row-sub">{{item.packageName}} · {{item.category}} · {{item.people}} · {{item.startText}}</view>
+      </view>
+      <view class="row-side"><view>{{item.amountText}}</view><view class="hint">已完成</view></view>
+    </view>
+  </view>
+
+  <view class="tabbar">
+    <view class="item" data-url="/pages/admin/home/home" bindtap="go"><text class="ico">📊</text>报表</view>
+    <view class="item active" data-url="/pages/admin/orders/orders" bindtap="go"><text class="ico">🧾</text>开单</view>
+    <view class="item" data-url="/pages/admin/stations/stations" bindtap="go"><text class="ico">🪑</text>座位</view>
+    <view class="item" data-url="/pages/admin/layout/layout" bindtap="go"><text class="ico">🗺️</text>点位</view>
+    <view class="item" data-url="/pages/admin/patterns/patterns" bindtap="go"><text class="ico">🧩</text>图纸</view>
+    <view class="item" data-url="/pages/admin/manage/manage" bindtap="go"><text class="ico">⚙️</text>管理</view>
+  </view>
+</view>

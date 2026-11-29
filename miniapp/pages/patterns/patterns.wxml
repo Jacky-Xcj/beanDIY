@@ -1,0 +1,49 @@
+<view class="page">
+  <view class="hero">
+    <view class="title">🧩 拼豆图纸</view>
+    <view class="sub">店铺提供的图纸与作品 · 难度系数 · 使用的豆与颜色</view>
+  </view>
+
+  <block wx:if="{{loading}}">
+    <view class="empty"><text class="emoji">⏳</text>加载中…</view>
+  </block>
+  <block wx:elif="{{list.length === 0}}">
+    <view class="empty"><text class="emoji">📭</text>暂无图纸，店铺录入后会显示在这里</view>
+  </block>
+  <block wx:else>
+    <view wx:for="{{list}}" wx:key="id" class="pattern-item">
+      <view class="pattern-top" data-id="{{item.id}}" bindtap="toggle">
+        <view class="pattern-cover">
+          <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill"></image>
+          <text wx:else>🧩</text>
+        </view>
+        <view class="pattern-info">
+          <view class="pattern-name">{{item.name}}</view>
+          <view class="stars">{{item.stars}}</view>
+          <view wx:if="{{item.difficultyLabel}}" class="hint">{{item.difficultyLabel}}</view>
+          <view wx:if="{{item.category}}" class="hint">{{item.category}}</view>
+        </view>
+        <view class="hint">{{expanded === item.id ? '收起' : '详情 ›'}}</view>
+      </view>
+
+      <view wx:if="{{expanded === item.id}}" class="pattern-detail">
+        <view wx:if="{{item.description}}">{{item.description}}</view>
+        <view wx:if="{{item.colors.length > 0}}" style="margin-top:12rpx">使用颜色</view>
+        <view class="chips">
+          <text wx:for="{{item.colors}}" wx:for-item="c" wx:key="*this" class="chip">{{c}}</text>
+        </view>
+        <view wx:if="{{item.beads.length > 0}}" style="margin-top:12rpx">豆用量</view>
+        <view wx:for="{{item.beads}}" wx:for-item="b" wx:key="color" class="row">
+          <view class="row-main"><view class="row-title">{{b.color}}</view></view>
+          <view class="row-side">{{b.count}} 颗</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="tabbar">
+    <view class="item" data-url="/pages/index/index" bindtap="go"><text class="ico">🏠</text>首页</view>
+    <view class="item active" data-url="/pages/patterns/patterns" bindtap="go"><text class="ico">🧩</text>图纸</view>
+    <view class="item" data-url="/pages/mine/mine" bindtap="go"><text class="ico">👤</text>我的</view>
+  </view>
+</view>

@@ -1,0 +1,127 @@
+<view class="page">
+
+  <view class="card">
+    <view class="card-head">
+      <view class="card-title">座位点位表</view>
+      <view class="hint" bindtap="load">刷新 ›</view>
+    </view>
+    <view class="notice {{hasPublished ? 'ok' : 'info'}}">
+      <block wx:if="{{hasPublished}}">当前发布：{{currentName}} · v{{currentVersion}}，顾客端首页已显示该座位图</block>
+      <block wx:else>尚未发布座位表，顾客端首页暂时不显示点位图（不会生成演示网格）</block>
+    </view>
+    <view class="btn-row">
+      <view class="btn ghost small" bindtap="newDraft">新建空白草稿</view>
+      <view class="btn ghost small" bindtap="fromStations">从现有座位生成</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <view class="card-title">点位编辑器</view>
+      <view class="tag {{readOnly ? 'off' : 'idle'}}">{{readOnly ? '已发布 · 只读' : (id ? '草稿 #' : '')}}</view>
+    </view>
+
+    <view class="field">
+      <text class="label">座位表版本 / 名称</text>
+      <input value="{{name}}" data-key="name" bindinput="onField" maxlength="60" placeholder="例如：一层座位表 v1" />
+    </view>
+    <view class="grid2">
+      <view class="field">
+        <text class="label">横向点位数（1~30）</text>
+        <input type="number" value="{{cols}}" bindinput="onCols" />
+      </view>
+      <view class="field">
+        <text class="label">纵向点位数（1~30）</text>
+        <input type="number" value="{{rows}}" bindinput="onRows" />
+      </view>
+    </view>
+    <view class="btn-row"><view class="btn ghost small" bindtap="generate">生成点位</view>
+      <text class="hint">缩小网格会移除超出范围的点位</text></view>
+
+    <view class="map-legend">
+      <view class="lg"><view class="sw idle"></view><text>空闲</text></view>
+      <view class="lg"><view class="sw used"></view><text>使用中</text></view>
+      <view class="lg"><view class="sw decor"></view><text>装饰</text></view>
+      <view class="lg"><view class="sw blank"></view><text>空白</text></view>
+    </view>
+
+    <scroll-view class="map-scroll" scroll-x="true" enable-flex>
+      <view class="seatmap">
+        <view wx:for="{{gridRows}}" wx:key="no" class="smap-row">
+          <view wx:for="{{item.cells}}" wx:for-item="cell" wx:key="x"
+                class="smap-cell {{cell.cls}}"
+                style="width:{{cellSize}}rpx;height:{{cellSize}}rpx"
+                data-x="{{cell.x}}" data-y="{{cell.y}}" bindtap="onCellTap">
+            <text wx:if="{{cell.cls === 'idle' || cell.cls === 'used'}}">{{cell.short}}</text>
+          </view>
+          <text class="smap-no">{{item.no}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="hint" style="margin-top:10rpx">点位较多时可在框内左右拖动查看；空白点位与座位点位同样大小。</view>
+
+    <block wx:if="{{selected}}">
+      <view class="cell-editor">
+        <view class="ce-title">第 {{selY + 1}} 行 · 第 {{selX + 1}} 列</view>
+        <view class="type-row">
+          <view class="type-btn {{selType === 'empty' ? 'on' : ''}}" data-type="empty" bindtap="chooseType">空白</view>
+          <view class="type-btn {{selType === 'seat' ? 'on' : ''}}" data-type="seat" bindtap="chooseType">座位</view>
+          <view class="type-btn {{selType === 'decor' ? 'on' : ''}}" data-type="decor" bindtap="chooseType">店内装饰</view>
+        </view>
+        <view wx:if="{{selType === 'seat'}}" class="field">
+          <text class="label">座位名称 / 描述（如：座位号1、A桌1号座）</text>
+          <input value="{{selName}}" bindinput="onSelName" maxlength="60" placeholder="填写名称后应用" />
+        </view>
+        <view class="hint">座位默认空闲（绿色）；使用中由开单后系统实时计算，不能手工改写。</view>
+        <view class="btn-row">
+          <view class="btn primary small" bindtap="applyCell">应用到点位</view>
+          <view class="btn ghost small" bindtap="cancelSel">取消</view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="hint ce-tip">点击上方任一网格点位，选择种类并填写座位名称。</view>
+
+    <view class="btn-row actions">
+      <view class="btn primary small" bindtap="saveTap">暂存草稿</view>
+      <view class="btn small" bindtap="publishTap">发布此版本</view>
+      <view class="btn ghost small" bindtap="importCurrent">导入为新草稿</view>
+      <view class="btn danger small" bindtap="deleteCurrent">删除草稿</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-head"><view class="card-title">草稿与历史版本</view></view>
+    <view class="hint">草稿对所有管理员开放查看、编辑与发布；历史版本只读，导入后成为新草稿。</view>
+    <block wx:if="{{list.length === 0}}">
+      <view class="empty"><text class="emoji">🗺️</text>暂无座位表</view>
+    </block>
+    <block wx:else>
+      <view wx:for="{{list}}" wx:key="id" class="layout-item">
+        <view class="row">
+          <view class="row-main">
+            <view class="row-title">{{item.name}}</view>
+            <view class="row-sub">v{{item.version}} · {{item.cols}}×{{item.rows}} · {{item.seatCount}} 个座位 · {{item.updatedBy}}</view>
+          </view>
+          <view class="row-side"><text class="tag {{item.status === 'published' ? 'idle' : 'off'}}">{{item.status === 'published' ? '当前发布' : (item.status === 'history' ? '历史' : '草稿')}}</text></view>
+        </view>
+        <view class="btn-row">
+          <view class="btn ghost small" data-id="{{item.id}}" bindtap="editItem">查看 / 编辑</view>
+          <view class="btn ghost small" data-id="{{item.id}}" bindtap="importItem">导入</view>
+          <block wx:if="{{item.status === 'draft'}}">
+            <view class="btn small" data-id="{{item.id}}" bindtap="publishItem">发布</view>
+            <view class="btn danger small" data-id="{{item.id}}" bindtap="deleteItem">删除</view>
+          </block>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view class="tabbar">
+    <view class="item" data-url="/pages/admin/home/home" bindtap="go"><text class="ico">📊</text>报表</view>
+    <view class="item" data-url="/pages/admin/orders/orders" bindtap="go"><text class="ico">🧾</text>开单</view>
+    <view class="item" data-url="/pages/admin/stations/stations" bindtap="go"><text class="ico">🪑</text>座位</view>
+    <view class="item active" data-url="/pages/admin/layout/layout" bindtap="go"><text class="ico">🗺️</text>点位</view>
+    <view class="item" data-url="/pages/admin/patterns/patterns" bindtap="go"><text class="ico">🧩</text>图纸</view>
+    <view class="item" data-url="/pages/admin/manage/manage" bindtap="go"><text class="ico">⚙️</text>管理</view>
+  </view>
+</view>

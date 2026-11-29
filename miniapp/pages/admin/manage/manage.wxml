@@ -1,0 +1,99 @@
+<view class="page">
+  <view class="admin-bar"><text>管理员版 · 套餐与账号</text><text>当前登录：{{adminName}}</text></view>
+
+  <view class="notice info">预置套餐的时长是默认建议值，金额留空未录入；请按门店实际修改。报表流水只统计开单时录入的实收金额。</view>
+
+  <!-- ---------- 套餐设置 ---------- -->
+  <view class="card">
+    <view class="card-head"><view class="card-title">套餐设置</view>
+      <button class="btn primary small" bindtap="openPkgAdd">+ 新增</button></view>
+    <view class="hint" style="margin-bottom:16rpx">开单时按套餐时长自动生成订单与座位计时；顾客扫码可查看剩余时长。</view>
+
+    <block wx:if="{{loading}}"><view class="empty" style="padding:24rpx">加载中…</view></block>
+    <block wx:elif="{{packages.length === 0}}"><view class="empty" style="padding:24rpx">暂无套餐</view></block>
+
+    <view wx:for="{{packages}}" wx:key="id" class="row">
+      <view class="row-main">
+        <view class="row-title">{{item.name}} <text wx:if="{{!item.enabled}}" class="tag off">已停用</text></view>
+        <view class="row-sub">{{item.category}} · {{item.people}} · {{item.minutes}} 分钟 · {{item.priceText}}</view>
+        <view wx:if="{{item.preset}}" class="hint">默认建议时长，请按门店实际修改</view>
+        <view wx:if="{{item.note}}" class="hint">{{item.note}}</view>
+      </view>
+      <view class="row-side">
+        <view class="btn-row">
+          <button class="btn ghost small" data-id="{{item.id}}" bindtap="openPkgEdit">编辑</button>
+          <button class="btn danger small" data-id="{{item.id}}" bindtap="delPkg">删除</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{pkgOpen}}" class="card">
+    <view class="card-head"><view class="card-title">{{pkgId ? '编辑套餐' : '新增套餐'}}</view>
+      <view class="hint" bindtap="closePkg">关闭 ×</view></view>
+    <view class="field"><view class="label">套餐名称</view>
+      <input value="{{pkgName}}" data-key="pkgName" bindinput="onPkgInput" placeholder="例如 全日套餐" /></view>
+    <view class="field"><view class="label">套餐类型（用于报表分类）</view>
+      <input value="{{pkgCategory}}" data-key="pkgCategory" bindinput="onPkgInput" placeholder="全日套餐 / 半日套餐 / 小时套餐 / 自定义" /></view>
+    <view class="field"><view class="label">人数类型（用于报表分类）</view>
+      <input value="{{pkgPeople}}" data-key="pkgPeople" bindinput="onPkgInput" placeholder="单人 / 双人 / 多人" /></view>
+    <view class="field"><view class="label">时长（分钟，1~1440）</view>
+      <input value="{{pkgMinutes}}" data-key="pkgMinutes" bindinput="onPkgInput" type="number" placeholder="例如 480" /></view>
+    <view class="field"><view class="label">标价（可空，不影响流水统计）</view>
+      <input value="{{pkgPrice}}" data-key="pkgPrice" bindinput="onPkgInput" type="digit" placeholder="留空表示未录入" /></view>
+    <view class="field"><switch checked="{{pkgEnabled}}" bindchange="onPkgEnabled" /> 启用（停用的套餐不会出现在开单列表）</view>
+    <button class="btn primary block" bindtap="savePkg" disabled="{{saving}}">{{saving ? '保存中…' : '保存套餐'}}</button>
+  </view>
+
+  <!-- ---------- 账号管理 ---------- -->
+  <view class="card">
+    <view class="card-head"><view class="card-title">管理员账号</view>
+      <button class="btn primary small" bindtap="openUserAdd">+ 新增</button></view>
+    <view class="hint" style="margin-bottom:16rpx">口令以 PBKDF2-HMAC-SHA256 加盐摘要保存，接口不返回摘要与盐值；系统要求至少保留一个账号。</view>
+    <block wx:if="{{loading}}"><view class="empty" style="padding:24rpx">加载中…</view></block>
+    <block wx:elif="{{users.length === 0}}"><view class="empty" style="padding:24rpx">暂无账号</view></block>
+
+    <view wx:for="{{users}}" wx:key="id" class="row">
+      <view class="row-main">
+        <view class="row-title">{{item.username}} <text wx:if="{{item.role === 'owner'}}" class="tag idle">主账号</text></view>
+        <view class="row-sub">显示名：{{item.displayName}} · 创建于 {{item.createdAt}}</view>
+      </view>
+      <view class="row-side">
+        <view class="btn-row">
+          <button class="btn ghost small" data-id="{{item.id}}" bindtap="pwdUser">改密</button>
+          <button class="btn danger small" data-id="{{item.id}}" bindtap="delUser">删除</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{userOpen}}" class="card">
+    <view class="card-head"><view class="card-title">新增管理员账号</view>
+      <view class="hint" bindtap="closeUser">关闭 ×</view></view>
+    <view class="field"><view class="label">登录账号</view>
+      <input value="{{username}}" data-key="username" bindinput="onUserInput" placeholder="英文或数字，唯一" /></view>
+    <view class="field"><view class="label">密码（6~120 位）</view>
+      <input value="{{password}}" data-key="password" bindinput="onUserInput" password="true" placeholder="设置初始密码" /></view>
+    <view class="field"><view class="label">显示名（可空）</view>
+      <input value="{{displayName}}" data-key="displayName" bindinput="onUserInput" placeholder="用于展示" /></view>
+    <button class="btn primary block" bindtap="saveUser" disabled="{{saving}}">{{saving ? '创建中…' : '创建账号'}}</button>
+  </view>
+
+  <!-- ---------- 本机身份 ---------- -->
+  <view class="card">
+    <view class="card-head"><view class="card-title">本机管理员身份</view><view class="hint">登录后 30 天内有效</view></view>
+    <view class="hint" style="margin-bottom:18rpx">退出后本机回到顾客版；其他设备不受影响。登录令牌过期或失效时会自动退回顾客版。</view>
+    <button class="btn danger block" bindtap="logout">退出管理员身份</button>
+  </view>
+
+  <view class="version">拼豆工坊 · 管理员版</view>
+
+  <view class="tabbar">
+    <view class="item" data-url="/pages/admin/home/home" bindtap="go"><text class="ico">📊</text>报表</view>
+    <view class="item" data-url="/pages/admin/orders/orders" bindtap="go"><text class="ico">🧾</text>开单</view>
+    <view class="item" data-url="/pages/admin/stations/stations" bindtap="go"><text class="ico">🪑</text>座位</view>
+    <view class="item" data-url="/pages/admin/layout/layout" bindtap="go"><text class="ico">🗺️</text>点位</view>
+    <view class="item" data-url="/pages/admin/patterns/patterns" bindtap="go"><text class="ico">🧩</text>图纸</view>
+    <view class="item active" data-url="/pages/admin/manage/manage" bindtap="go"><text class="ico">⚙️</text>管理</view>
+  </view>
+</view>

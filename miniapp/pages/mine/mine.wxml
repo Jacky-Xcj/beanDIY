@@ -1,0 +1,44 @@
+<view class="page">
+  <view class="hero">
+    <view class="title">👤 我的</view>
+    <view class="sub">顾客版本 · 查看当前套餐时间</view>
+  </view>
+
+  <view wx:if="{{lastCard}}" class="timer-card" bindtap="openSession">
+    <view class="label">当前套餐 · {{lastCard.stationName}}</view>
+    <view class="big">{{remainingText}}</view>
+    <view class="meta">{{lastCard.packageName}} · {{lastCard.startTime}} 开始 · 点击查看</view>
+  </view>
+  <view wx:else class="card">
+    <view class="card-head"><view class="card-title">当前套餐</view></view>
+    <view class="hint">还没有扫码记录。扫描座位上的二维码后，这里与首页都会显示剩余时长提示。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-head"><view class="card-title">设置</view></view>
+    <view class="row" bindtap="clearLocal">
+      <view class="row-main"><view class="row-title">清除本机时间提示</view>
+        <view class="row-sub">不影响店内订单数据</view></view>
+      <view class="row-side hint">›</view>
+    </view>
+    <view wx:if="{{hasAdmin}}" class="row" bindtap="switchAdmin">
+      <view class="row-main"><view class="row-title">切换到管理员版</view>
+        <view class="row-sub">当前设备已保存管理员身份</view></view>
+      <view class="row-side hint">›</view>
+    </view>
+  </view>
+
+  <view wx:if="{{showAdminEntry}}" class="card">
+    <view class="card-head"><view class="card-title">管理员登录</view></view>
+    <view class="hint" style="margin-bottom:16rpx">登录后本机将保存 30 天管理员身份，期间每次进入小程序都会打开管理员版。</view>
+    <button class="btn primary block" bindtap="goAdminLogin">管理员登录</button>
+  </view>
+
+  <view class="version" bindtap="tapVersion">拼豆工坊 {{version}}</view>
+
+  <view class="tabbar">
+    <view class="item" data-url="/pages/index/index" bindtap="go"><text class="ico">🏠</text>首页</view>
+    <view class="item" data-url="/pages/patterns/patterns" bindtap="go"><text class="ico">🧩</text>图纸</view>
+    <view class="item active" data-url="/pages/mine/mine" bindtap="go"><text class="ico">👤</text>我的</view>
+  </view>
+</view>

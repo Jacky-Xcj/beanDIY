@@ -27,7 +27,9 @@
 repo/api/config.php
 
 # 4) 仍按原约定不入库
-!/miniapp/        小程序客户端源码（改造后已不含 PAT；如需入库，自行加 !miniapp/ 与 !miniapp/**）
+!miniapp/
+!miniapp/**
+
 #   dev-server.mjs  本地 Node 代理（旧架构）
 #   .workbuddy/     项目私有记忆与临时脚本
 # 旧版仓库为 public，历史上 miniapp/app.js 曾内嵌 PAT-B —— 该令牌已删除，请到 GitHub 吊销。

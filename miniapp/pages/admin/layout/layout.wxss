@@ -1,0 +1,47 @@
+/* 管理员版座位点位编辑器（手机端网格） */
+.grid2 { display: flex; gap: 16rpx; }
+.grid2 .field { flex: 1; min-width: 0; }
+.notice.ok { background: #EAF7F0; border-color: #CFE9DA; color: #2E7D57; }
+
+.map-legend { display: flex; flex-wrap: wrap; gap: 20rpx; margin: 12rpx 0 16rpx; }
+.map-legend .lg { display: flex; align-items: center; gap: 8rpx; font-size: 22rpx; color: #666E82; }
+.map-legend .sw {
+  width: 22rpx; height: 22rpx; border-radius: 6rpx; display: inline-block;
+  box-sizing: border-box; padding: 0;
+}
+.map-legend .sw.idle { background: #2E9E6B; }
+.map-legend .sw.used { background: #DC4C5A; }
+.map-legend .sw.decor { background: #C9CED6; }
+/* 空白点位不能叫 empty：会命中全局「暂无数据」.empty 的 70rpx padding */
+.map-legend .sw.blank { background: #fff; border: 2rpx dashed #D8DCE4; }
+
+/* 座位表区域：与其他内容卡片同宽，带边框，超出部分左右拖动 */
+.map-scroll {
+  width: 100%; box-sizing: border-box; white-space: nowrap;
+  padding: 14rpx 10rpx; background: #F7F8FA;
+  border: 2rpx solid #E3E7F0; border-radius: 14rpx;
+}
+.seatmap { display: inline-block; min-width: 100%; }
+.smap-row { display: flex; align-items: center; gap: 4rpx; margin-bottom: 4rpx; }
+.smap-cell {
+  flex: none; box-sizing: border-box; padding: 0;
+  border-radius: 6rpx; font-size: 17rpx; color: #fff;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; line-height: 1;
+}
+.smap-cell.idle { background: #2E9E6B; }
+.smap-cell.used { background: #DC4C5A; }
+.smap-cell.decor { background: #C9CED6; }
+.smap-cell.blank { background: #fff; border: 2rpx dashed #DDE1E9; }
+.smap-no { flex: none; width: 34rpx; text-align: right; font-size: 18rpx; color: #9BA0B0; }
+
+.cell-editor { margin-top: 18rpx; padding: 18rpx; background: #F9FAFC; border-radius: 14rpx; }
+.ce-title { font-size: 26rpx; font-weight: 700; margin-bottom: 14rpx; }
+.ce-tip { margin-top: 16rpx; }
+.type-row { display: flex; gap: 12rpx; flex-wrap: wrap; margin-bottom: 16rpx; }
+.type-btn { flex: 1; min-width: 140rpx; text-align: center; padding: 14rpx 8rpx; border-radius: 12rpx;
+  background: #fff; border: 2rpx solid #E9EAF0; font-size: 24rpx; color: #666E82; }
+.type-btn.on { background: #FF6B9D; border-color: #FF6B9D; color: #fff; }
+.actions { margin-top: 20rpx; }
+
+.layout-item { border-top: 2rpx solid #F1F2F6; padding-top: 18rpx; margin-top: 18rpx; }
+.layout-item .btn-row { margin-top: 12rpx; }

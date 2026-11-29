@@ -1,0 +1,9 @@
+{
+  "desc": "BeanDIY Mini Program",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

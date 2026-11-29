@@ -1,0 +1,27 @@
+<view class="login-wrap">
+  <view class="login-card">
+    <view class="login-logo">🔐</view>
+    <view class="login-title">管理员登录</view>
+    <view class="login-sub">拼豆工坊 · 管理端</view>
+
+    <view wx:if="{{error}}" class="login-err">{{error}}</view>
+
+    <view class="field">
+      <view class="label">登录名</view>
+      <input value="{{username}}" data-key="username" bindinput="onInput"
+             placeholder="请输入登录名" auto-focus />
+    </view>
+    <view class="field">
+      <view class="label">密码</view>
+      <input value="{{password}}" data-key="password" bindinput="onInput"
+             password placeholder="请输入密码" />
+    </view>
+
+    <button class="btn primary block" bindtap="submit" disabled="{{loading}}">
+      {{loading ? '登录中…' : '登 录'}}
+    </button>
+    <button class="btn ghost block" style="margin-top:18rpx" bindtap="back">返回顾客版</button>
+
+    <view class="login-note">登录身份在本机保存 30 天，可在管理员版「管理」中退出</view>
+  </view>
+</view>

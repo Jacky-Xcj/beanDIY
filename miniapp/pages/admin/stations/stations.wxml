@@ -1,0 +1,43 @@
+<view class="page">
+  <view class="admin-bar"><text>管理员版 · 座位管理</text><text>共 {{list.length}} 个座位</text></view>
+
+  <view class="card">
+    <view class="card-head"><view class="card-title">座位列表</view>
+      <button class="btn primary small" bindtap="openAdd">+ 新增</button></view>
+    <view class="hint" style="margin-bottom:16rpx">二维码由网页端「座位管理」生成并打印；小程序端展示同一编码，顾客扫码即可查看套餐剩余时长。</view>
+
+    <block wx:if="{{loading}}"><view class="empty" style="padding:24rpx">加载中…</view></block>
+    <block wx:elif="{{list.length === 0}}"><view class="empty" style="padding:24rpx">暂无座位</view></block>
+    <view wx:for="{{list}}" wx:key="id" class="station-card {{item.busy ? 'busy' : ''}}">
+      <view class="station-head">
+        <view class="station-name">{{item.name}}</view>
+        <view class="tag {{item.tagClass}}">{{item.tag}}</view>
+      </view>
+      <view class="station-line"><text>二维码编码</text><text class="mono">{{item.code}}</text></view>
+      <view wx:if="{{item.note}}" class="station-line"><text>备注</text><text class="val">{{item.note}}</text></view>
+      <view class="form-actions">
+        <button class="btn ghost small" data-id="{{item.id}}" bindtap="openEdit">编辑</button>
+        <button class="btn danger small" data-id="{{item.id}}" bindtap="del">删除</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{formOpen}}" class="card">
+    <view class="card-head"><view class="card-title">{{editingId ? '编辑座位' : '新增座位'}}</view>
+      <view class="hint" bindtap="closeForm">关闭 ×</view></view>
+    <view class="field"><view class="label">座位名称</view>
+      <input value="{{name}}" data-key="name" bindinput="onInput" placeholder="例如 A1 拼豆台位" /></view>
+    <view class="field"><view class="label">备注（可空）</view>
+      <input value="{{note}}" data-key="note" bindinput="onInput" placeholder="选填" /></view>
+    <button class="btn primary block" bindtap="save" disabled="{{saving}}">{{saving ? '保存中…' : '保存'}}</button>
+  </view>
+
+  <view class="tabbar">
+    <view class="item" data-url="/pages/admin/home/home" bindtap="go"><text class="ico">📊</text>报表</view>
+    <view class="item" data-url="/pages/admin/orders/orders" bindtap="go"><text class="ico">🧾</text>开单</view>
+    <view class="item active" data-url="/pages/admin/stations/stations" bindtap="go"><text class="ico">🪑</text>座位</view>
+    <view class="item" data-url="/pages/admin/layout/layout" bindtap="go"><text class="ico">🗺️</text>点位</view>
+    <view class="item" data-url="/pages/admin/patterns/patterns" bindtap="go"><text class="ico">🧩</text>图纸</view>
+    <view class="item" data-url="/pages/admin/manage/manage" bindtap="go"><text class="ico">⚙️</text>管理</view>
+  </view>
+</view>

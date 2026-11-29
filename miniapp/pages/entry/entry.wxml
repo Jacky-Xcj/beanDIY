@@ -1,0 +1,7 @@
+<view class="login-wrap">
+  <view class="login-card" style="text-align:center">
+    <view class="login-logo">🎨</view>
+    <view class="login-title">拼豆工坊</view>
+    <view class="login-sub">正在进入…</view>
+  </view>
+</view>

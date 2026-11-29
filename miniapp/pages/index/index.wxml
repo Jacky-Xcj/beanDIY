@@ -1,0 +1,118 @@
+<view class="page">
+
+  <!-- 1. 店铺介绍栏 + 扫码按钮 -->
+  <view class="hero hero-row">
+    <view class="hero-main">
+      <view class="title">🎨 拼豆工坊</view>
+      <view class="sub">查看空闲座位 · 浏览图纸 · 扫码查套餐剩余时长</view>
+    </view>
+    <view class="hero-scan" bindtap="onScan">
+      <view class="scan-frame">▣</view>
+      <view class="scan-text">扫码查看剩余时长 →</view>
+    </view>
+  </view>
+
+  <!-- 2. 座位数量（文字 + 颜色标注，方便顾客理解） -->
+  <view class="stats stat-color">
+    <view class="stat">
+      <view class="num green">{{idleCount}}</view>
+      <view class="label"><text class="dot green"></text>空闲座位</view>
+      <view class="sub">绿色 · 可直接开单</view>
+    </view>
+    <view class="stat">
+      <view class="num red">{{busyCount}}</view>
+      <view class="label"><text class="dot red"></text>使用中</view>
+      <view class="sub">红色 · 套餐进行中</view>
+    </view>
+    <view class="stat">
+      <view class="num plain">{{stations.length}}</view>
+      <view class="label">全部座位</view>
+      <view class="sub">店铺当前台位总数</view>
+    </view>
+  </view>
+
+  <!-- 当前套餐时间提示 -->
+  <view wx:if="{{lastCard}}" class="timer-card" bindtap="goLast">
+    <view class="label">我的当前套餐 · {{lastCard.stationName}}</view>
+    <view class="big {{lastOvertime ? 'over' : ''}}">{{remainingText}}</view>
+    <view class="meta">{{lastCard.packageName}} · 计划 {{lastCard.plannedMinutes}} 分钟 · {{lastCard.startTime}} 开始</view>
+    <view class="meta">{{lastOvertime ? '时间已到，请联系店员' : '点击查看完整信息'}}</view>
+  </view>
+
+  <!-- 3. 影院式点位：店铺座位状态 -->
+  <view class="card map-card">
+    <view class="card-head">
+      <view class="card-title">店铺座位状态</view>
+      <view class="hint" bindtap="refreshMap">刷新 ›</view>
+    </view>
+    <view wx:if="{{layoutPublished}}" class="map-version">{{layoutName}}<text wx:if="{{layoutVersion}}"> · v{{layoutVersion}}</text></view>
+
+    <block wx:if="{{layoutPublished}}">
+      <view class="map-legend">
+        <view class="lg"><view class="sw idle"></view><text>空闲</text></view>
+        <view class="lg"><view class="sw used"></view><text>使用中</text></view>
+        <view class="lg"><view class="sw decor"></view><text>店内装饰</text></view>
+        <view class="lg"><view class="sw blank"></view><text>空白</text></view>
+      </view>
+      <scroll-view class="map-scroll" scroll-x="true" enable-flex>
+        <view class="seatmap">
+          <view wx:for="{{gridRows}}" wx:key="no" class="smap-row">
+            <view wx:for="{{item.cells}}" wx:for-item="cell" wx:key="x"
+                  class="smap-cell {{cell.cls}}"
+                  style="width:{{cellSize}}rpx;height:{{cellSize}}rpx"
+                  data-cls="{{cell.cls}}" data-used="{{cell.used}}"
+                  data-seat="{{cell.seatId}}" data-station="{{cell.stationId}}"
+                  bindtap="onCellTap">
+              <text wx:if="{{cell.cls === 'idle' || cell.cls === 'used'}}">{{cell.short}}</text>
+            </view>
+            <text class="smap-no">{{item.no}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="map-foot">共 {{mapTotal}} 个座位点位 · 空闲 {{mapIdle}} · 使用中 {{mapBusy}}｜点击使用中点位可查看剩余时长；点位较多时在框内左右拖动查看</view>
+    </block>
+
+    <block wx:else>
+      <view class="empty"><text class="emoji">🗺️</text>店铺尚未发布座位点位表，暂不显示座位图</view>
+    </block>
+  </view>
+
+  <!-- 4. 座位详情 -->
+  <view class="card">
+    <view class="card-head">
+      <view class="card-title">{{showAll ? '全部座位' : '当前空闲座位'}}</view>
+      <view class="hint" bindtap="toggleAll">{{showAll ? '仅看空闲 ›' : '查看全部 ›'}}</view>
+    </view>
+
+    <block wx:if="{{loading}}">
+      <view class="empty"><text class="emoji">⏳</text>加载中…</view>
+    </block>
+    <block wx:elif="{{displayStations.length === 0}}">
+      <view class="empty"><text class="emoji">📭</text>{{showAll ? '暂无座位，请联系店员' : '当前没有空闲座位'}}</view>
+    </block>
+    <block wx:else>
+      <view wx:for="{{displayStations}}" wx:key="id"
+            class="station-card {{item.cardClass}}"
+            data-id="{{item.id}}" data-code="{{item.code}}" bindtap="onStationTap">
+        <view class="station-head">
+          <view class="station-name">{{item.name}}</view>
+          <view class="tag {{item.tagClass}}">{{item.tag}}</view>
+        </view>
+        <block wx:if="{{item.idle}}">
+          <view class="station-line"><text>编码</text><text class="mono">{{item.code}}</text></view>
+        </block>
+        <block wx:else>
+          <view class="station-line"><text>顾客</text><text class="val">{{item.customer || '未填写'}}</text></view>
+          <view class="station-line"><text>{{item.tag === '已超时' ? '超时' : '剩余'}}</text>
+            <text class="val {{item.tag === '已超时' ? 'danger' : ''}}">{{item.remainingText}}</text></view>
+        </block>
+      </view>
+    </block>
+  </view>
+
+  <view class="tabbar">
+    <view class="item active" data-url="/pages/index/index" bindtap="go"><text class="ico">🏠</text>首页</view>
+    <view class="item" data-url="/pages/patterns/patterns" bindtap="go"><text class="ico">🧩</text>图纸</view>
+    <view class="item" data-url="/pages/mine/mine" bindtap="go"><text class="ico">👤</text>我的</view>
+  </view>
+</view>
