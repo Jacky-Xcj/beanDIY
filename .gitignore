@@ -1,21 +1,36 @@
 # ============================================================
-# 拼豆工坊 · 仓库提交范围
-# 规则：默认忽略一切，仅提交 repo/ 目录下的可公开/可部署内容。
-# miniapp/（小程序源码）、.workbuddy/（私有记忆）、server/（残留）等仅本地保留。
+# 拼豆工坊 · 仓库提交范围（重构后已更新）
+# 规则：默认忽略一切，仅放行下列白名单。
+# 线上数据只存服务器 /opt/just-study/beandiy/data/，不进本仓库。
 # ============================================================
 
-# 1) 默认忽略所有文件与目录
 *
 
-# 2) 但放开 .gitignore 自身（必须提交）
+# 1) .gitignore 自身
 !.gitignore
 
-# 3) 放开 repo/ 目录及其全部内容（这是唯一提交到 GitHub 的内容）
+# 2) 新架构产物（不含任何令牌，也不含顾客数据）
+!README.md
+!ARCHITECTURE.md
+!admin/
+!admin/**
+!server/
+!server/**
+!deploy/
+!deploy/**
+!tests/
+!tests/**
+
+# 3) 旧版内容保留在仓库里仅供历史参考，已停用（见 repo/DEPRECATED.md）
 !repo/
 !repo/**
-
-# 4) 真实服务器配置含 PAT-A，绝不入库（仓库里只保留 config.sample.php）
 repo/api/config.php
+
+# 4) 仍按原约定不入库
+#   miniapp/        小程序客户端源码（改造后已不含 PAT；如需入库，自行加 !miniapp/ 与 !miniapp/**）
+#   dev-server.mjs  本地 Node 代理（旧架构）
+#   .workbuddy/     项目私有记忆与临时脚本
+# 旧版仓库为 public，历史上 miniapp/app.js 曾内嵌 PAT-B —— 该令牌已删除，请到 GitHub 吊销。
 
 # 5) 系统/编辑器残留
 .DS_Store
